@@ -263,3 +263,34 @@ function agruparOutras(array $linhas, int $limite = 6): array
     ];
     return $principais;
 }
+
+// ---------- turma do aluno: ano (número) + curso ----------
+const CURSOS = [
+    'Administração',
+    'Informática para Internet',
+    'Desenvolvimento de Sistemas',
+    'Recursos Humanos',
+    'Agropecuária',
+    'Zootecnia',
+];
+
+/**
+ * Junta o ano (1, 2, 3…) e o curso num texto só, salvo na coluna `turma`.
+ * Ex: (2, 'Agropecuária') => "2º Agropecuária". Retorna null se inválido.
+ */
+function montarTurma(string $ano, string $curso): ?string
+{
+    if (!ctype_digit($ano) || (int) $ano < 1 || (int) $ano > 9 || !in_array($curso, CURSOS, true)) {
+        return null;
+    }
+    return (int) $ano . 'º ' . $curso;
+}
+
+/** Separa "2º Agropecuária" em ['ano' => '2', 'curso' => 'Agropecuária']. */
+function separarTurma(?string $turma): array
+{
+    if ($turma && preg_match('/^(\d+)º (.+)$/u', $turma, $m) && in_array($m[2], CURSOS, true)) {
+        return ['ano' => $m[1], 'curso' => $m[2]];
+    }
+    return ['ano' => '', 'curso' => ''];
+}

@@ -22,18 +22,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $nome           = trim($_POST['nome'] ?? '');
     $usuario        = trim($_POST['usuario'] ?? '');
     $telefone       = trim($_POST['telefone'] ?? '');
-    $turma          = trim($_POST['turma'] ?? '');
+    $ano            = trim($_POST['ano'] ?? '');
+    $curso          = trim($_POST['curso'] ?? '');
+    $turma          = montarTurma($ano, $curso);
     $senha          = $_POST['senha'] ?? '';
     $confirmarSenha = $_POST['confirmar_senha'] ?? '';
 
     $email = montarEmailComDominio($usuario, 'aluno.com.br');
-    $valoresDigitados = ['nome' => $nome, 'usuario' => $usuario, 'telefone' => $telefone, 'turma' => $turma];
+    $valoresDigitados = ['nome' => $nome, 'usuario' => $usuario, 'telefone' => $telefone, 'ano' => $ano, 'curso' => $curso];
 
     if ($nome === '' || $usuario === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
         voltarComErro('Preencha o nome e um usuário/e-mail válido.', $valoresDigitados);
     }
-    if ($turma === '') {
-        voltarComErro('Informe a sua sala/série (ex: 8º ano B).', $valoresDigitados);
+    if ($turma === null) {
+        voltarComErro('Informe o seu ano (ex: 1, 2, 3) e escolha o seu curso.', $valoresDigitados);
     }
     if (mb_strlen($senha) < 6) {
         voltarComErro('A senha precisa ter pelo menos 6 caracteres.', $valoresDigitados);
@@ -130,9 +132,18 @@ unset($_SESSION['cadastro_valores']);
             </div>
           </div>
           <div class="field">
-            <label for="turma">Sala / série</label>
-            <input type="text" id="turma" name="turma" required maxlength="30" placeholder="Ex: 8º ano B"
-                   value="<?= e($valores['turma'] ?? '') ?>">
+            <label for="ano">Ano</label>
+            <input type="number" id="ano" name="ano" required min="1" max="9" step="1" inputmode="numeric"
+                   placeholder="Ex: 1, 2, 3" value="<?= e($valores['ano'] ?? '') ?>">
+          </div>
+          <div class="field">
+            <label for="curso">Curso</label>
+            <select id="curso" name="curso" required>
+              <option value="">Selecione o curso</option>
+              <?php foreach (CURSOS as $c): ?>
+                <option value="<?= e($c) ?>"<?= ($valores['curso'] ?? '') === $c ? ' selected' : '' ?>><?= e($c) ?></option>
+              <?php endforeach; ?>
+            </select>
           </div>
           <div class="field">
             <label for="telefone">Telefone (opcional)</label>

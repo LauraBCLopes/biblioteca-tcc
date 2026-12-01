@@ -12,11 +12,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $usuario   = trim($_POST['usuario'] ?? '');
     $telefone  = trim($_POST['telefone'] ?? '');
     $matricula = trim($_POST['matricula'] ?? '');
-    $turma     = trim($_POST['turma'] ?? '');
+    $ano       = trim($_POST['ano'] ?? '');
+    $curso     = trim($_POST['curso'] ?? '');
+    $turma     = montarTurma($ano, $curso);
     $email     = montarEmailComDominio($usuario, 'aluno.com.br');
 
     if ($nome === '' || $usuario === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
         flash('Preencha o nome e um usuário/e-mail válido.', 'erro');
+        header('Location: leitores.php' . ($id ? "?editar=$id" : ''));
+        exit;
+    }
+
+    // ano e curso são opcionais aqui, mas se um for preenchido o outro também precisa ser
+    if ($turma === null && ($ano !== '' || $curso !== '')) {
+        flash('Informe o ano (ex: 1, 2, 3) e escolha o curso.', 'erro');
         header('Location: leitores.php' . ($id ? "?editar=$id" : ''));
         exit;
     }
@@ -249,10 +258,20 @@ require __DIR__ . '/includes/layout_topo.php';
             <input name="matricula" placeholder="Ex: 2026001234"
                    value="<?= e($leitorEditando['matricula'] ?? '') ?>">
           </div>
+          <?php $turmaEditando = separarTurma($leitorEditando['turma'] ?? null); ?>
           <div class="field">
-            <label>Sala / série</label>
-            <input name="turma" placeholder="Ex: 8º ano B" maxlength="30"
-                   value="<?= e($leitorEditando['turma'] ?? '') ?>">
+            <label>Ano</label>
+            <input type="number" name="ano" min="1" max="9" step="1" inputmode="numeric"
+                   placeholder="Ex: 1, 2, 3" value="<?= e($turmaEditando['ano']) ?>">
+          </div>
+          <div class="field">
+            <label>Curso</label>
+            <select name="curso">
+              <option value="">Selecione o curso</option>
+              <?php foreach (CURSOS as $c): ?>
+                <option value="<?= e($c) ?>"<?= $turmaEditando['curso'] === $c ? ' selected' : '' ?>><?= e($c) ?></option>
+              <?php endforeach; ?>
+            </select>
           </div>
         </div>
 
@@ -268,7 +287,7 @@ require __DIR__ . '/includes/layout_topo.php';
     <div style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:16px; align-items:center;">
       <form method="get" style="display:contents;">
         <input type="search" name="busca" value="<?= e($busca) ?>"
-               placeholder="Buscar por nome, e-mail ou sala…"
+               placeholder="Buscar por nome, e-mail ou curso…"
                style="border:1px solid var(--linha);background:var(--branco);padding:9px 13px;border-radius:var(--radius-sm);font-size:13px;min-width:220px;">
         <button class="btn ghost small" type="submit">Buscar</button>
         <?php if ($busca !== ''): ?><a href="leitores.php" class="btn ghost small">Limpar</a><?php endif; ?>
@@ -290,7 +309,7 @@ require __DIR__ . '/includes/layout_topo.php';
                 <strong><?= e($u['nome']) ?></strong>
                 <?php if ($u['turma'] || $u['matricula']): ?>
                   <br><span class="text-muted mono" style="font-size:11px;margin-left:44px;"><?= e(implode(' · ', array_filter([
-                      $u['turma'] ? 'Sala ' . $u['turma'] : '',
+                      $u['turma'] ?: '',
                       $u['matricula'] ? 'Matrícula ' . $u['matricula'] : '',
                   ]))) ?></span>
                 <?php endif; ?>
