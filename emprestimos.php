@@ -733,7 +733,7 @@ require __DIR__ . '/includes/layout_topo.php';
               <?php if (isAdmin()): ?>
               <td>
                 <?= e($e['leitor_nome']) ?>
-                <?php if ($e['leitor_turma']): ?><br><span class="text-muted" style="font-size:12px;">Sala <?= e($e['leitor_turma']) ?></span><?php endif; ?>
+                <?php if ($e['leitor_turma']): ?><br><span class="text-muted" style="font-size:12px;"><?= e($e['leitor_turma']) ?></span><?php endif; ?>
               </td>
               <?php endif; ?>
               <td class="mono"><?= date('d/m/Y', strtotime($e['data_emprestimo'])) ?></td>
