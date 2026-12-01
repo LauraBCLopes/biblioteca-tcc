@@ -247,7 +247,7 @@ require __DIR__ . '/includes/layout_topo.php';
               <?php if (isAdmin()): ?>
               <td>
                 <?= e($r['leitor_nome']) ?>
-                <?php if ($r['leitor_turma']): ?><br><span class="text-muted" style="font-size:12px;"><?= e($r['leitor_turma']) ?></span><?php endif; ?>
+                <?php if ($r['leitor_turma']): ?><br><span class="text-muted" style="font-size:12px;">Sala <?= e($r['leitor_turma']) ?></span><?php endif; ?>
                 <?php if ($r['status'] === 'pendente' && $r['leitor_status'] !== 'ativo'): ?>
                   <br><span class="badge alert">Leitor bloqueado</span>
                 <?php endif; ?>
